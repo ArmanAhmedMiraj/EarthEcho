@@ -10,7 +10,7 @@
   },
   "dependencies": {
     "@fontsource/anek-bangla": "^5.3.0",
-    "@fontsource/anek-latin": "^5.3.0",
+    "@fontsource/anek-latin": "^5.3.1",
     "@fontsource/hind-siliguri": "^5.3.0",
     "@fontsource/plus-jakarta-sans": "^5.3.0",
     "geotiff": "^3.0.5",
