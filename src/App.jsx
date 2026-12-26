@@ -1308,6 +1308,7 @@ export default function App() {
       <footer className="footer">
         {t.footer}{" "}
         <a href={`${import.meta.env.BASE_URL}admin/world/ATTRIBUTION.md`} target="_blank" rel="noreferrer">{t.boundaryCredits}</a>
+        {" · "}<a href={`${import.meta.env.BASE_URL}ai-trust.html`} target="_blank" rel="noreferrer">{t.aiTrustLink}</a>
       </footer>
       {stage === "app" && (
         <details className="ctx-photos">
