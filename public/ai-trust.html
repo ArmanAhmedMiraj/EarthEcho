@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EarthEcho AI trust and data</title>
+<style>
+  body{margin:0;background:#0a0f2a;color:#eef1ff;font-family:system-ui,Segoe UI,Arial,sans-serif;line-height:1.5}
+  main{max-width:1000px;margin:0 auto;padding:24px 18px 48px}
+  h1{font-size:30px;margin:0 0 6px} h2{font-size:19px;margin:0 0 4px}
+  p{color:#aab3d8;margin:0 0 12px;font-size:15px}
+  section{background:#0e1738;border:1px solid rgba(255,255,255,.16);border-radius:18px;padding:18px;margin:18px 0}
+  a{color:#3ddbc0} code,pre{font-family:ui-monospace,Menlo,monospace;font-size:13px}
+  pre{white-space:pre-wrap;background:#0a0f2a;border-radius:10px;padding:12px;color:#cfd6f6;margin:8px 0}
+  table{width:100%;border-collapse:collapse;font-size:14px} th,td{text-align:left;padding:6px 8px;border-bottom:1px solid rgba(255,255,255,.1);vertical-align:top}
+  th{color:#aab3d8;font-weight:600} .ok{color:#3ddbc0} .bad{color:#ff8a8a} .tag{display:inline-block;border:1px solid rgba(255,255,255,.25);border-radius:99px;padding:1px 9px;margin:2px 4px 2px 0;font-size:12px;color:#cfd6f6}
+  input,select,button{font:inherit;padding:8px 10px;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:#0a0f2a;color:#eef1ff}
+  button{background:#3ddbc0;color:#06131a;border:0;font-weight:600;cursor:pointer}
+  details{margin:6px 0}
+</style>
+</head>
+<body>
+<main>
+  <h1>EarthEcho AI trust and data</h1>
+  <p>How the farming assistant is controlled, what it is told, what it did, and the data under it. Everything here is read live from the running app. <a href="/">Open the app</a></p>
+
+  <section>
+    <h2>Guardrails</h2>
+    <p>Plain code that runs before and after the AI model. Rules are tested by <code>data-tools/test_assistant_trust.mjs</code> on every push.</p>
+    <table id="rules"><tbody><tr><td>Loading…</td></tr></tbody></table>
+  </section>
+
+  <section>
+    <h2>Prompt library</h2>
+    <p>Every instruction the model receives, with a version. Each answer in the audit log names the prompt version that produced it.</p>
+    <div id="prompts">Loading…</div>
+  </section>
+
+  <section>
+    <h2>Audit log</h2>
+    <p>One record per assistant call: route, prompt version, sources, guardrail result, time taken. Phone numbers and emails are removed from the question. Needs the audit token.</p>
+    <p><input id="tok" type="password" placeholder="Audit token" autocomplete="off"> <button id="load" type="button">Load today's log</button></p>
+    <div id="audit"></div>
+  </section>
+
+  <section>
+    <h2>Knowledge graph</h2>
+    <p>Crops, plant families, soil textures and drainage as a graph database (Kuzu, queried with Cypher). The assistant uses it for rotation questions.</p>
+    <p id="gcounts"></p>
+    <p><select id="gcrop"></select></p>
+    <div id="gout"></div>
+  </section>
+
+  <section>
+    <h2>Data lakehouse</h2>
+    <p>Raw files (bronze), cleaned tables (silver) and ready-to-use tables (gold), with quality checks that run on every build.</p>
+    <div id="lake">Loading…</div>
+  </section>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; };
+const getJson = (u, opt) => fetch(u, opt).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); });
+const row = (...cells) => { const tr = el("tr"); cells.forEach((c) => { const td = el("td"); if (c instanceof Node) td.appendChild(c); else td.textContent = c; tr.appendChild(td); }); return tr; };
+
+getJson("/api/assistant?guardrails=1").then((d) => {
+  const tb = $("rules").querySelector("tbody"); tb.textContent = "";
+  const head = el("tr"); ["Rule", "When", "Action", "What it does"].forEach((h) => head.appendChild(el("th", h))); tb.appendChild(head);
+  d.rules.forEach((r) => tb.appendChild(row(r.id, r.stage, r.action, r.what)));
+}).catch(() => { $("rules").textContent = "Could not load."; });
+
+getJson("/api/assistant?prompts=1").then((d) => {
+  const box = $("prompts"); box.textContent = "";
+  d.prompts.forEach((p) => {
+    box.appendChild(el("h3", `${p.id}  v${p.version}`));
+    box.appendChild(el("p", p.purpose));
+    p.rules.forEach((r) => box.appendChild(el("span", r, "tag")));
+    const det = el("details"); det.appendChild(el("summary", "Show the full English prompt"));
+    det.appendChild(el("pre", p.rendered.en)); box.appendChild(det);
+  });
+}).catch(() => { $("prompts").textContent = "Could not load."; });
+
+$("load").onclick = () => {
+  const out = $("audit"); out.textContent = "Loading…";
+  getJson("/api/assistant?audit=1&limit=50", { headers: { "x-audit-token": $("tok").value } }).then((d) => {
+    out.textContent = "";
+    out.appendChild(el("p", `${d.date}: ${d.count} call(s) logged, newest first.`));
+    const t = el("table"); const h = el("tr"); ["Time", "Route", "Prompt", "Status", "Guardrails", "Sources", "ms", "Question (redacted)"].forEach((x) => h.appendChild(el("th", x))); t.appendChild(h);
+    d.entries.forEach((e) => t.appendChild(row(e.t.slice(11, 19), e.via, `${e.prompt.id} v${e.prompt.version}`, e.status, [e.guard.input !== "ok" ? "input: " + e.guard.input : "", ...e.guard.output].filter(Boolean).join(", ") || "clean", (e.sources || []).join(", "), String(e.ms), e.q)));
+    out.appendChild(t);
+  }).catch(() => { out.textContent = "Not available. Check the token, or set AUDIT_TOKEN on the server."; });
+};
+
+getJson("/graph.json").then((g) => {
+  $("gcounts").textContent = `${g.counts.crops} crops, ${g.counts.followsWell} "follows well" links, ${g.counts.avoidAfter} "avoid after" links, ${g.counts.texture} soil texture links, ${g.counts.drainage} drainage links. Source: ${g.source}.`;
+  const by = Object.fromEntries(g.crops.map((c) => [c.id, c]));
+  const sel = $("gcrop"); g.crops.forEach((c) => sel.appendChild(Object.assign(el("option", `${c.en} (${c.family})`), { value: c.id })));
+  const names = (ids) => ids.map((i) => by[i].en).join(", ") || "none";
+  const show = () => {
+    const id = sel.value, o = $("gout"); o.textContent = "";
+    const next = g.followsWell.filter(([a]) => a === id).map(([, b]) => b), prev = g.followsWell.filter(([, b]) => b === id).map(([a]) => a), avoid = g.avoidAfter.filter(([a]) => a === id).map(([, b]) => b);
+    o.appendChild(el("p", "Follows it well: " + names(next))); o.appendChild(el("p", "It follows these well: " + names(prev))); o.appendChild(el("p", "Avoid right after it (same family): " + names(avoid)));
+    o.appendChild(el("pre", `MATCH (:Crop {id:'${id}'})-[:FOLLOWS_WELL]->(b:Crop) RETURN b.en`));
+  };
+  sel.onchange = show; sel.value = "rice"; show();
+}).catch(() => { $("gcounts").textContent = "Could not load."; });
+
+getJson("/lakehouse-manifest.json").then((m) => {
+  const box = $("lake"); box.textContent = "";
+  box.appendChild(el("p", `Built ${m.builtAt} with ${m.engine}.`));
+  const t = el("table"); const h = el("tr"); ["Layer", "Table", "Rows", "Columns or fingerprint"].forEach((x) => h.appendChild(el("th", x))); t.appendChild(h);
+  Object.entries(m.layers).forEach(([layer, list]) => list.forEach((x) => t.appendChild(row(layer, x.table, x.rows == null ? "raw file" : String(x.rows), x.columns ? x.columns.join(", ") : "sha256 " + x.sha256))));
+  box.appendChild(t);
+  box.appendChild(el("h3", "Quality checks"));
+  m.checks.forEach((c) => box.appendChild(el("div", (c.ok ? "✓ " : "✗ ") + c.check, c.ok ? "ok" : "bad")));
+}).catch(() => { $("lake").textContent = "Could not load."; });
+</script>
+</body>
+</html>

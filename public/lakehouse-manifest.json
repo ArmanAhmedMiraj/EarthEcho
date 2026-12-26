@@ -1,0 +1,152 @@
+{
+ "builtAt": "2026-12-26T06:01:18+00:00",
+ "engine": "DuckDB 2.0.1",
+ "layers": {
+  "bronze": [
+   {
+    "table": "ecocrop.json",
+    "bytes": 20647,
+    "sha256": "9ffe2b284c120688",
+    "source": "FAO EcoCrop database, as shipped in the CRAN package Recocrop 0.4-2 (R. J. Hijmans)"
+   },
+   {
+    "table": "soil_bd.json",
+    "bytes": 77215,
+    "sha256": "adb28a103187e1a1",
+    "source": "ISRIC SoilGrids 2.0, 0-5 cm clay and sand, 250 m, CC BY 4.0. Model estimate."
+   }
+  ],
+  "silver": [
+   {
+    "table": "crops.parquet",
+    "rows": 67,
+    "columns": [
+     "crop_id",
+     "name_en",
+     "name_bn",
+     "crop_group",
+     "family",
+     "scientific_name",
+     "cycle_days_min",
+     "cycle_days_max",
+     "temp_min",
+     "temp_opt_low",
+     "temp_opt_high",
+     "temp_max",
+     "rain_min",
+     "rain_opt_low",
+     "rain_opt_high",
+     "rain_max",
+     "ph_min",
+     "ph_opt_low",
+     "ph_opt_high",
+     "ph_max",
+     "texture_optimal",
+     "drainage_optimal"
+    ]
+   },
+   {
+    "table": "soil_cells.parquet",
+    "rows": 75600,
+    "columns": [
+     "row_i",
+     "col_i",
+     "lon",
+     "lat",
+     "texture_class",
+     "app_soil_type"
+    ]
+   }
+  ],
+  "gold": [
+   {
+    "table": "crop_profile.parquet",
+    "rows": 67,
+    "columns": [
+     "crop_id",
+     "name_en",
+     "crop_group",
+     "family",
+     "cycle_days_min",
+     "cycle_days_max",
+     "temp_optimum_width_c",
+     "rain_optimum_width_mm",
+     "ph_optimum_width"
+    ]
+   },
+   {
+    "table": "crops_by_family.parquet",
+    "rows": 27,
+    "columns": [
+     "family",
+     "crops",
+     "crop_names"
+    ]
+   },
+   {
+    "table": "rotation_pairs.parquet",
+    "rows": 77,
+    "columns": [
+     "after_crop",
+     "next_crop",
+     "rule"
+    ]
+   },
+   {
+    "table": "soil_type_share.parquet",
+    "rows": 4,
+    "columns": [
+     "app_soil_type",
+     "cells",
+     "share_percent"
+    ]
+   }
+  ]
+ },
+ "checks": [
+  {
+   "check": "silver_crops has one row per crop in the source",
+   "ok": true
+  },
+  {
+   "check": "crop ids are unique",
+   "ok": true
+  },
+  {
+   "check": "no crop is missing a name, family or group",
+   "ok": true
+  },
+  {
+   "check": "temperature limits are in order",
+   "ok": true
+  },
+  {
+   "check": "rainfall limits are in order",
+   "ok": true
+  },
+  {
+   "check": "soil pH limits are in order and between 0 and 14",
+   "ok": true
+  },
+  {
+   "check": "growing cycle is positive and min <= max",
+   "ok": true
+  },
+  {
+   "check": "soil map has 315 x 240 cells",
+   "ok": true
+  },
+  {
+   "check": "every mapped soil cell has an app soil type",
+   "ok": true
+  },
+  {
+   "check": "soil shares add up to 100 percent",
+   "ok": true
+  },
+  {
+   "check": "rotation pairs match the knowledge graph (same rule, two engines)",
+   "ok": true
+  }
+ ]
+}
