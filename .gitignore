@@ -6,3 +6,4 @@ dist
 npm.log
 *.zip
 .DS_Store
+.env*
