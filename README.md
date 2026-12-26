@@ -527,7 +527,7 @@ Everything we used that we did not write ourselves.
 - GIBS (map layers and readings): MODIS vegetation index (NDVI) and land surface temperature, SMAP Level 4 soil moisture, GPM IMERG rain rate. https://earthdata.nasa.gov/gibs
 - Earthdata (SMAP, GPM, MODIS products): https://www.earthdata.nasa.gov/
 - EONET natural events: https://eonet.gsfc.nasa.gov/
-- Listed on the Data tab as **planned, not used yet**: GRACE-FO groundwater, ECOSTRESS plant heat stress, NISAR radar.
+- Planned, not used yet: GRACE-FO groundwater and ECOSTRESS plant heat stress.
 
 **Other data**
 
