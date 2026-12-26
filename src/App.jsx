@@ -337,7 +337,16 @@ export default function App() {
     // a link to a dashboard page does not skip the location step
     if (window.location.hash) window.history.replaceState(null, "", window.location.pathname + window.location.search);
     const onHash = () => {
-      if (stageRef.current === "app") setTab(tabFromHash());
+      const raw = window.location.hash.replace(/^#\/?/, "");
+      const nav = navRef.current;
+      if (stageRef.current === "app") {
+        // Back past the first page: return to the location step
+        if (raw === "") nav.changeLocation();
+        else setTab(tabFromHash());
+      } else if (stageRef.current === "explore" && TABS.includes(raw) && nav.hasSaved()) {
+        // Back or Forward into a page while the location step is open
+        nav.keepLocation();
+      }
     };
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
@@ -873,6 +882,9 @@ export default function App() {
       setStage("explore");
     }
   }
+
+  const navRef = useRef({});
+  navRef.current = { changeLocation, keepLocation, hasSaved: () => Boolean(snapshot.current) };
 
   useEffect(() => {
     document.documentElement.dataset.tab = stage === "app" ? tab : stage;
