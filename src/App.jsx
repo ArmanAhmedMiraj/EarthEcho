@@ -2,7 +2,6 @@ import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } fro
 import { LANGUAGES, TEXT } from "./i18n.js";
 import { ADMIN_TEXT } from "./i18nAdmin.js";
 import { TABS_TEXT } from "./i18nTabs.js";
-import { DATA_TEXT } from "./i18nData.js";
 import { LEGEND_TEXT, LEVEL_COLORS, ZOOM } from "./legend.js";
 import { loadSoilMap, lookupSoil, typicalSoil } from "./soil.js";
 import { fetchForecast, fetchHistory } from "./weather.js";
@@ -69,7 +68,6 @@ import Logo from "./Logo.jsx";
 import Icon from "./Icons.jsx";
 import { SHELL_TEXT } from "./i18nShell.js";
 import { ORBIT_TEXT } from "./i18nOrbit.js";
-const Sources = lazy(() => import("./Sources.jsx"));
 
 // The pages load when first opened. So that every tab also opens with no internet, they are all fetched once
 // in the background a few seconds after the app starts (the service worker keeps them). Skipped on "Data Saver".
@@ -77,7 +75,7 @@ const PAGE_LOADERS = [
   () => import("./Irrigation.jsx"), () => import("./RotationPlanner.jsx"), () => import("./Market.jsx"),
   () => import("./Suppliers.jsx"), () => import("./Assistant.jsx"), () => import("./Soil.jsx"),
   () => import("./Suitability.jsx"), () => import("./Environment.jsx"), () => import("./Weather.jsx"),
-  () => import("./Sources.jsx"), () => import("./NasaMap.jsx"),
+  () => import("./NasaMap.jsx"),
 ];
 import "./tabs.css";
 import "./sources.css";
@@ -91,10 +89,10 @@ const NAV_GROUPS = [
   { label: "navToday", items: ["weather", "disasters", "irrigation"] },
   { label: "navPlan", items: ["rotation", "suitability", "market", "suppliers"] },
   { label: "navLand", items: ["soil", "environment"] },
-  { label: "navHelp", items: ["assistant", "data"] },
+  { label: "navHelp", items: ["assistant"] },
 ];
 const NAV_PRIMARY = ["farms", "weather", "irrigation", "rotation"];
-const TABS = ["farms", "weather", "disasters", "irrigation", "rotation", "market", "suppliers", "assistant", "suitability", "soil", "environment", "data"];
+const TABS = ["farms", "weather", "disasters", "irrigation", "rotation", "market", "suppliers", "assistant", "suitability", "soil", "environment"];
 
 function tabFromHash() {
   const id = window.location.hash.replace(/^#\/?/, "");
@@ -251,7 +249,7 @@ export default function App() {
   const weatherKey = useRef(""); // the place the forecast on screen belongs to
   const lastFetch = useRef(0);
 
-  const t = { ...TEXT[lang], ...ADMIN_TEXT[lang], ...LEGEND_TEXT[lang], ...TABS_TEXT[lang], ...DATA_TEXT[lang], ...START_TEXT[lang], ...ENV_TEXT[lang], ...SOIL_TEXT[lang], ...SUIT_TEXT[lang], ...WEATHER_TEXT[lang], ...DISASTER_TEXT[lang], ...RIVER_TEXT[lang], ...IRRIGATION_TEXT[lang], ...IRR2_TEXT[lang], ...BOARD_TEXT[lang], ...EVID_TEXT[lang], ...SHELL_TEXT[lang], ...ORBIT_TEXT[lang], ...ROTATION_TEXT[lang], ...STRATEGY_TEXT[lang], ...TRUST_TEXT[lang], ...SHEET_TEXT[lang], ...MARKET_TEXT[lang], ...SUPPLIER_TEXT[lang], ...FARMS_TEXT[lang], ...FIELDS_TEXT[lang], ...ASSISTANT_TEXT[lang], ...ACCOUNT_TEXT[lang], ...FARMLAND_TEXT[lang], ...WF_TEXT[lang], ...(user ? ACCOUNT_USER_TEXT[lang] : {}) };
+  const t = { ...TEXT[lang], ...ADMIN_TEXT[lang], ...LEGEND_TEXT[lang], ...TABS_TEXT[lang],...START_TEXT[lang], ...ENV_TEXT[lang], ...SOIL_TEXT[lang], ...SUIT_TEXT[lang], ...WEATHER_TEXT[lang], ...DISASTER_TEXT[lang], ...RIVER_TEXT[lang], ...IRRIGATION_TEXT[lang], ...IRR2_TEXT[lang], ...BOARD_TEXT[lang], ...EVID_TEXT[lang], ...SHELL_TEXT[lang], ...ORBIT_TEXT[lang], ...ROTATION_TEXT[lang], ...STRATEGY_TEXT[lang], ...TRUST_TEXT[lang], ...SHEET_TEXT[lang], ...MARKET_TEXT[lang], ...SUPPLIER_TEXT[lang], ...FARMS_TEXT[lang], ...FIELDS_TEXT[lang], ...ASSISTANT_TEXT[lang], ...ACCOUNT_TEXT[lang], ...FARMLAND_TEXT[lang], ...WF_TEXT[lang], ...(user ? ACCOUNT_USER_TEXT[lang] : {}) };
 
   // Soil: the satellite-based map first, the regional guess only if the map has nothing.
   const mapSoil = lookupSoil(soilMap, pos.lat, pos.lon);
@@ -1013,7 +1011,7 @@ export default function App() {
                 </label>
                 <button type="button" className="ctx-pill add" onClick={changeLocation}>＋ {t.fdAdd}</button>
               </div>
-              {activeField && tab !== "data" && (
+              {activeField && (
                 <div className="ctx-group ctx-plots" role="group" aria-label={t.orbHdrPlot}>
                   <span className="ctx-glabel">{t.orbHdrPlot}</span>
                   <PlotBar t={t} plots={plots} activeId={activePlotId} onSelect={selectPlot} whole={!PLOT_TABS.includes(tab)} hidden={false} />
@@ -1289,12 +1287,6 @@ export default function App() {
             satellite={satellite}
             terrain={terrain}
           />
-        </main>
-      )}
-
-      {stage === "app" && tab === "data" && (
-        <main className="page">
-          <Sources t={t} lang={lang} lat={pos.lat} lon={pos.lon} />
         </main>
       )}
 

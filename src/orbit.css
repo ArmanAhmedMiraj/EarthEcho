@@ -144,7 +144,6 @@ html[data-tab="suitability"] { --hue: #3ddbc0; }
 html[data-tab="soil"] { --hue: #c99a6b; }
 html[data-tab="environment"] { --hue: #5fcf7c; }
 html[data-tab="assistant"] { --hue: #b69cff; }
-html[data-tab="data"] { --hue: #7fb2ff; }
 .page { position: relative; margin-top: 18px; }
 
 .page > .viewer:first-child { position: relative; }
@@ -168,7 +167,6 @@ html[data-tab="suppliers"] .page > .viewer:first-child::after { background-image
 html[data-tab="soil"] .page > .viewer:first-child::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-130 -70 260 180'%3E%3Cpolygon points='-110,0 0,55 0,70 -110,15' fill='%235a3c25'/%3E%3Cpolygon points='-110,15 0,70 0,85 -110,30' fill='%238a6038'/%3E%3Cpolygon points='-110,30 0,85 0,100 -110,45' fill='%234d5f7a'/%3E%3Cpolygon points='0,55 110,0 110,15 0,70' fill='%23472f1d'/%3E%3Cpolygon points='0,70 110,15 110,30 0,85' fill='%236f4c2c'/%3E%3Cpolygon points='0,85 110,30 110,45 0,100' fill='%233c4c66'/%3E%3Cpolygon points='0,-55 110,0 0,55 -110,0' fill='%235fcf7c'/%3E%3C/svg%3E"); }
 html[data-tab="environment"] .page > .viewer:first-child::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 160'%3E%3Cg fill='none' stroke='%235fcf7c' stroke-width='2.5'%3E%3Cpath d='M10 110c30-40 60 10 90-26s60-30 110-8'/%3E%3Cpath d='M10 132c30-40 60 10 90-26s60-30 110-8' stroke-opacity='.6'/%3E%3Cpath d='M10 88c30-40 60 10 90-26s60-30 110-8' stroke-opacity='.4'/%3E%3C/g%3E%3C/svg%3E"); }
 html[data-tab="assistant"] .page > .viewer:first-child::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 160'%3E%3Ccircle cx='110' cy='80' r='46' fill='%23b69cff' fill-opacity='.35'/%3E%3Ccircle cx='110' cy='80' r='30' fill='%23b69cff' fill-opacity='.6'/%3E%3Ccircle cx='100' cy='70' r='10' fill='%23ffffff' fill-opacity='.7'/%3E%3C/svg%3E"); }
-html[data-tab="data"] .page > .viewer:first-child::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 160'%3E%3Ccircle cx='110' cy='80' r='24' fill='%232f7de0'/%3E%3Cellipse cx='110' cy='80' rx='84' ry='30' fill='none' stroke='%23f6cf6a' stroke-width='2' stroke-dasharray='3 6' transform='rotate(-18 110 80)'/%3E%3Crect x='172' y='52' width='16' height='8' rx='2' fill='%23f6cf6a' transform='rotate(-18 180 56)'/%3E%3C/svg%3E"); }
 @media (max-width: 700px) { .page > .viewer:first-child::after { width: 110px; height: 80px; opacity: 0.3; } }
 
 /* ============ LANDING ============ */
@@ -285,7 +283,6 @@ html[data-tab="farms"] .page > .viewer:first-child::after { top: -4px; right: 14
 .ir2 { display: flex; flex-direction: column; }
 .ir2-hero { order: -1; margin-bottom: 14px; }
 .ds-level { display: none; }
-html[data-tab="data"] .page > .viewer:first-child::after { display: none; }
 
 /* ============ THE FRAME: context row (farm › plot), no photo banner ============ */
 .ctx { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-top: 2px; }
